@@ -1,4 +1,24 @@
 const Tracker=(()=>{
+// A player who folds has a non-showdown result even if others show down.
+function breakdown(players,events){
+ const rows=new Map(players.map(p=>[p.seat,{id:p.id,flop:false,fold:false,won:false,bets:0,calls:0}]))
+ let street=0
+ for(const [type,seat,value] of events){
+  if(type===9){
+   if(!street++)for(const p of rows.values())p.flop=!p.fold
+   continue
+  }
+  const p=rows.get(seat)
+  if(!p)continue
+  if(type===11)p.fold=true
+  if(type===10&&value>0)p.won=true
+  if(street&&type===8)p.bets++
+  if(street&&type===7)p.calls++
+ }
+ const remaining=[...rows.values()].filter(p=>!p.fold).length
+ for(const p of rows.values())p.sd=p.fold||remaining===1?false:street===3?true:null
+ return [...rows.values()]
+}
 function hand(h,hero){
  const a=h.events.map(e=>e.payload)
  if(!a.some(e=>e.type===15)||!a.some(e=>e.type===10)||!Number(h.number))return
@@ -44,7 +64,8 @@ function hand(h,hero){
   if(!standard)p.stats=null
   else p.stats.splice(2,2)
  }
- return {n:+h.number,players,hero,bb:h.bigBlind/(h.cents?100:1),money:!!h.cents,valid,at:h.startedAt}
+ return {n:+h.number,players,hero,bb:h.bigBlind/(h.cents?100:1),money:!!h.cents,valid,at:h.startedAt,
+  breakdown:standard&&valid?breakdown(h.players,a.map(e=>[e.type,e.seat,e.value])):undefined}
 }
 // Visible English PokerNow log. Only commit complete, reconciled hands.
 function parse(lines){
@@ -122,6 +143,6 @@ function compact(text,players){
  }
  return small&&big?parse([...lines,'ending hand #'+end[1]]):[]
 }
-return {hand,parse,compact}
+return {hand,parse,compact,breakdown}
 })()
 if(typeof module!=='undefined')module.exports=Tracker

@@ -1,4 +1,12 @@
-# Session tracker 0.8.0
+# Session tracker 0.9.0
+
+## Results graph
+
+Open the session tracker and import PokerNow hands JSON. Pick a session and player, switch between money and big blinds, and click the colored labels to show or hide cumulative lines. Hover over the graph for individual hand results and running totals. The demo uses synthetic results and illustrative EV values.
+
+Green shows net. Red includes every result where the player did not reach showdown. Blue includes showdown results. Unclassified records contribute only to net and the unadjusted portion of the gold line. Older log summaries may need a JSON reimport.
+
+Gold shows all-in adjusted net. For supported single-pot Hold’em hands the extension enumerates every possible remaining board using known contenders’ hole cards and the board when betting closed. Ties divide the pot. This requires a balanced hand, complete board, known starting stacks, revealed hole cards and equal effective contributions among remaining players. Side pots, incomplete hands and unknown equities receive no adjustment. The chart reports the number adjusted. Live HUD samples alone cannot provide this information.
 Back up your ranges using Export profiles. To keep the same Chrome extension ID, extract the zip and copy its contents over the files in the existing unpacked extension folder. Keep the path to manifest.json unchanged. At chrome://extensions click Reload on Position Range Alert and refresh the game tab. For a new install enable Developer mode and Load unpacked on the folder directly containing manifest.json. Avoid enabling two copies.
 
 Click Open session tracker in the popup. Try demo or import one or more PokerNow hands JSON exports. Choose a player and hover over the line for hand number, net change and running net. Each game ID is one session. BB divides each hand by that hand's big blind. Reloading the same game and hand number replaces that result. Import the complete export to fill in gaps. Keep original files as backups. Uninstalling clears local extension storage.
