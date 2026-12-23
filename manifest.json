@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Position Range Alert",
+  "version": "0.4.0",
+  "description": "Position-specific audible Hold\u2019em alerts and compact decision RNG (permission-gated).",
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "action": {
+    "default_title": "Position Range Alert",
+    "default_popup": "popup.html"
+  },
+  "options_page": "popup.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pokernow.club/games/*",
+        "https://*.pokernow.club/games/*",
+        "https://pokernow.com/games/*",
+        "https://*.pokernow.com/games/*"
+      ],
+      "js": [
+        "engine.js",
+        "decision.js",
+        "audio.js",
+        "table-adapter.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

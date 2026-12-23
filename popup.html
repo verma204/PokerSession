@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Position Range Alert</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<main>
+<header><div><h1>Position Range Alert</h1><p>Hold’em · local range library</p></div><span id="monitorBadge" class="badge">Offline</span></header>
+<section class="panel">
+ <div class="fields"><label>Players<select id="count"></select></label><label>Position<select id="position"></select></label></div>
+ <div class="summary"><strong id="coverage">0.0%</strong><div><span id="combos">0 / 1,326 combos</span><small id="profileStatus">Not saved</small></div></div>
+ <div id="matrix" aria-label="Hand range matrix"></div>
+ <div class="matrix-controls"><label>Paint weight <input type="number" id="weight" min="1" max="100" value="100">%</label><button id="clear" class="secondary">Clear</button></div>
+ <label for="rangeText">Range notation</label><textarea id="rangeText" rows="3" placeholder="Example: 77+, A2s-A5s, AJo+, KQs:50"></textarea>
+ <div class="buttons"><button id="applyText" class="secondary">Apply text</button><button id="save">Save range</button></div>
+ <div id="rangeMessage" class="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+ <h2>Test a hand</h2>
+ <p>Try the current draft without opening a game.</p>
+ <form id="testForm" class="tester"><label class="sr-only" for="card1">First card</label><input id="card1" placeholder="As" maxlength="3" required><label class="sr-only" for="card2">Second card</label><input id="card2" placeholder="Js" maxlength="3" required><button type="submit">Test</button></form>
+ <div id="testResult" class="test-result" aria-live="polite">Enter two cards to preview an alert.</div>
+</section>
+<section class="panel">
+ <h2>Live monitoring</h2>
+ <label class="check"><input type="checkbox" id="authorized"><span>I have PokerNow's express permission to automatically read the table, and live range alerts are allowed in this game.</span></label>
+ <label class="check"><input type="checkbox" id="live"><span>Enable live tools</span></label>
+ <p class="small">Automatic position and turn detection are experimental. No bets are placed and no data leaves your browser.</p>
+ <div id="liveStatus" class="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+ <h2>Sound &amp; randomizer</h2>
+ <label class="check"><input type="checkbox" id="soundEnabled"><span>Audible range-match alert</span></label>
+ <div class="volume-row"><label for="soundVolume">Volume <span id="volumeLabel">65%</span></label><input type="range" id="soundVolume" min="0" max="100" value="65"><button id="testSound" class="secondary">Test sound</button></div>
+ <label class="check"><input type="checkbox" id="autoRng"><span>Roll RNG (1–100) every time it's my turn</span></label>
+ <div class="rng-preview"><div><span>RNG preview</span><strong id="rngPreview">—</strong></div><button id="rollRng" class="secondary">Roll</button></div>
+ <p class="small">The on-table RNG badge is 27 × 25 px. Click it to roll manually. The extension plays the chime in its own audio page, with game-tab audio as a fallback.</p>
+ <div id="soundStatus" class="status" aria-live="polite"></div>
+ <button id="copyDiagnostics" class="secondary" type="button">Copy live diagnostics</button>
+ <div id="diagnosticsStatus" class="status" aria-live="polite"></div>
+ <textarea id="diagnosticsText" rows="4" hidden readonly aria-label="Turn diagnostics"></textarea>
+</section>
+<section class="panel tools"><button id="export" class="secondary">Export profiles</button><label class="file secondary">Import profiles<input type="file" id="import" accept=".json,application/json"></label></section>
+</main><script src="engine.js"></script><script src="audio.js"></script><script src="decision.js"></script><script src="popup.js"></script></body></html>

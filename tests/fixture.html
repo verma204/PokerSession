@@ -1,0 +1,36 @@
+<!doctype html><meta charset="UTF-8">
+<style>
+#table{position:relative;width:800px;height:500px;margin:20px;background:#183e2f}
+.table-player{position:absolute;width:80px;height:56px;background:#ddd}
+.table-player-stack{height:18px}.card{display:inline-block;width:23px;height:28px;background:white}.dealer-button{display:inline-block;width:12px;height:12px;background:yellow}
+#result{font-family:monospace}
+</style>
+<div id="table"></div><pre id="result">Running</pre>
+<script src="../engine.js"></script><script src="../table-adapter.js"></script>
+<script>
+const table=document.getElementById("table"),result=document.getElementById("result");
+function assert(cond,msg){if(!cond)throw Error(msg);}
+function seat(angle,hero=false,dealer=false){
+ const p=document.createElement("div");p.className="table-player"+(hero?" you-player":"");
+ p.style.left=(400+300*Math.cos(angle)-40)+"px";p.style.top=(250+190*Math.sin(angle)-28)+"px";
+ p.innerHTML='<div class="table-player-stack">100</div>';
+ if(dealer)p.innerHTML+='<span class="dealer-button">D</span>';
+ if(hero)p.innerHTML+='<div class="table-player-cards"><div class="card"><span class="value">A</span><span class="suit s">♠</span></div><div class="card"><span class="value">J</span><span class="suit s">♠</span></div></div>';
+ table.append(p);return p;
+}
+try{
+ // Dealer at right, then clockwise SB, BB, UTG, HJ, CO.
+ const players=Array.from({length:6},(_,i)=>seat(i*Math.PI/3,i===3,i===0));
+ let s=PokerTableAdapter.read();assert(s.position==="UTG",JSON.stringify(s));assert(s.count===6,"wrong seat count");
+ assert(RangeEngine.handClass(s.cards)==="AJs","wrong cards");
+ const marker=players[0].querySelector(".dealer-button");marker.remove();
+ assert(!PokerTableAdapter.read().position,"should not guess missing dealer");
+ players[0].append(marker);
+ const board=document.createElement("div");board.className="card";table.append(board);
+ assert(PokerTableAdapter.read().postflop,"postflop blocked");board.remove();
+ const wrapper=players[3].querySelector(".table-player-cards");
+ wrapper.classList.add("hide");assert(PokerTableAdapter.read().noCards,"hidden cards blocked");wrapper.classList.remove("hide");
+ const third=wrapper.querySelector(".card").cloneNode(true);wrapper.append(third);assert(PokerTableAdapter.read().noCards,"non-Holdem rejected");third.remove();
+ result.textContent="ALL FIXTURE TESTS PASSED";
+}catch(e){result.textContent="FAILED: "+e.message}
+</script>
