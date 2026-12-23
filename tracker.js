@@ -51,12 +51,12 @@ function parse(lines){
  let h,byId,byName,out=[]
  const num=x=>Math.round(Number(x.replace(/,/g,''))*100)
  for(const line of lines){
-  const l=line.trim()
+  const l=line.trim().replace(/[“”]/g,'"').replace(/^(?:\d{1,2}:){1,2}\d{2}\s+(?:AM |PM )?/i,'')
   const start=l.match(/starting hand #(\d+)/i)
   if(start){h={number:start[1],players:[],events:[],gameType:'th',cents:true};byId=new Map;byName=new Map;continue}
   if(!h)continue
   if(/ending hand/i.test(l)){
-   if(l.includes('#'+h.number)&&!h.bad){
+   if(l.match(/ending hand #(\d+)/i)?.[1]===h.number&&!h.bad){
     h.events.push({payload:{type:15}})
     const r=hand(h)
     if(r?.valid&&r.players.length>=2&&r.bb>0)out.push(r)
@@ -65,7 +65,7 @@ function parse(lines){
   }
   if(/^Player stacks/i.test(l)){
    for(const m of l.matchAll(/#(\d+)\s+"([^"]+)"\s*\(/g)){
-    const [name,id]=m[2].split(' @ '),seat=+m[1]
+    const parts=m[2].split(' @ '),id=parts.length>1?parts.pop():null,name=parts.join(' @ '),seat=+m[1]
     h.players.push({name,id:id||name,seat});byId.set(id||name,seat);byName.set(m[2],seat)
    }
    continue

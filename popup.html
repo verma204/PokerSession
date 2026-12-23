@@ -5,6 +5,15 @@
 <header><div><h1>Position Range Alert</h1><p>Hold’em · local range library</p></div><span id="monitorBadge" class="badge">Offline</span></header>
 <a style="display:block;color:#49dcb4;padding:9px;font-size:15px" href="session.html" target="_blank">Open session tracker ↗</a>
 <section class="panel">
+<h2>Player HUD</h2>
+<button id="watchOnly" class="secondary">Start spectator mode</button><p class="small">Turns on HUD and log tracking, turns off range alerts and RNG for all tabs. No seat needed.</p>
+<label class="check"><input id="hudOn" type="checkbox"><span>Show stats beside each seat</span></label>
+<label class="check"><input id="hudCapture" type="checkbox"><span>Track completed hands from visible logs</span></label>
+<div class="fields"><label>History<select id="hudMode"><option value="session">This game</option><option value="all">Lifetime</option></select></label><label>Panel size <span id="hudPct"></span><input type="range" id="hudScale" min="65" max="145" step="5"></label></div>
+<p class="small" id="hudNote"></p>
+<button id="hudReset" class="secondary">Reset panel positions and size</button>
+</section>
+<section class="panel">
  <div class="fields"><label>Players<select id="count"></select></label><label>Position<select id="position"></select></label></div>
  <div class="summary"><strong id="coverage">0.0%</strong><div><span id="combos">0 / 1,326 combos</span><small id="profileStatus">Not saved</small></div></div>
  <div id="matrix" aria-label="Hand range matrix"></div>
@@ -21,8 +30,8 @@
 </section>
 <section class="panel">
  <h2>Live monitoring</h2>
- <label class="check"><input type="checkbox" id="authorized"><span>I have PokerNow's express permission to automatically read the table, and live range alerts are allowed in this game.</span></label>
- <label class="check"><input type="checkbox" id="live"><span>Enable live tools</span></label>
+ <label class="check"><input type="checkbox" id="authorized"><span>I have PokerNow's express permission to automatically read the table and visible log, and my selected live tools are allowed in this game.</span></label>
+ <label class="check"><input type="checkbox" id="live"><span>Enable live range alerts and RNG</span></label>
  <p class="small">Automatic position and turn detection are experimental. No bets are placed and no data leaves your browser.</p>
  <div id="liveStatus" class="status" aria-live="polite"></div>
 </section>
@@ -39,4 +48,4 @@
  <textarea id="diagnosticsText" rows="4" hidden readonly aria-label="Turn diagnostics"></textarea>
 </section>
 <section class="panel tools"><button id="export" class="secondary">Export profiles</button><label class="file secondary">Import profiles<input type="file" id="import" accept=".json,application/json"></label></section>
-</main><script src="engine.js"></script><script src="audio.js"></script><script src="decision.js"></script><script src="popup.js"></script></body></html>
+</main><script src="engine.js"></script><script src="audio.js"></script><script src="decision.js"></script><script src="popup.js"></script><script src="hud-settings.js"></script></body></html>

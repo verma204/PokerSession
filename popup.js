@@ -53,13 +53,20 @@ function renderTools(){
  $("autoRng").checked=config.autoRng!==false;
 }
 function renderLive(){
+ $("watchOnly").disabled=!config.liveAuthorized;
  $("authorized").checked=!!config.liveAuthorized;
  $("live").disabled=!config.liveAuthorized;
  $("live").checked=!!config.liveEnabled&&!!config.liveAuthorized;
- $("monitorBadge").textContent=$("live").checked?"Live enabled":"Offline";
+ $("monitorBadge").textContent=$("live").checked?"Alerts on":"Alerts off";
  $("monitorBadge").classList.toggle("active",$("live").checked);
- $("liveStatus").textContent=$("live").checked?"Refresh an authorized PokerNow game tab to start.":"Live page reading is off.";
+ $("liveStatus").textContent=$("live").checked?"Refresh an authorized PokerNow game tab to start.":"Range alerts and RNG are off.";
 }
+$("watchOnly").onclick=async()=>{
+ if(!config.liveAuthorized)return;
+ config.liveEnabled=false;
+ await chrome.storage.local.set({praConfig:config,hudOn:true,recordLogs:true});renderLive();
+ $("watchOnly").textContent="Spectator mode started ✓";
+};
 function clickCell(h){
  if(textDirty&&!applyText())return;
  let w=Math.max(1,Math.min(100,Number($("weight").value)||100));$("weight").value=w;
