@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hand review</title><link rel="stylesheet" href="session.css">
+<main><header><h1><b>♠</b> Hand review</h1><small id="who"></small></header>
+<article><h2>Heads-up river solver</h2>
+<p>Use ranges that reached the river. * includes every legal combo and gives a rough baseline. One bet per line, no raises or rake. Observed bets use their actual size up to the effective stack. Unobserved bets use the percentage below.</p>
+<header><label>Out of position <input id="oop" value="*"></label><label>In position <input id="ip" value="*"></label><label>Bet % <input type="number" min="1" max="1000" id="size" value="75" style="width:65px"></label><button class="primary" id="run">Solve rivers</button></header>
+<small>Range example &nbsp; 77+, AJs+, KQs, AKo:50 &nbsp; · &nbsp; Same ranges apply to every hand in this run.</small>
+</article>
+<header><button id="template">Export decision template</button><label class="primary">Load external EVs<input type="file" accept=".json" id="external" hidden></label><small id="status"></small></header>
+<article class="metrics" id="summary"></article>
+<p>Loss = highest modeled action EV minus played EV. Flags start at 0.10 BB. The sum covers scored decisions only and does not predict session winnings.</p>
+<header><h2>Decisions</h2><select id="filter"><option>Scored first</option><option>Flagged only</option><option>All by hand</option></select></header>
+<article id="detail" hidden><h2 id="title"></h2><p id="line"></p><div id="ev"></div><p id="explain"></p><button id="ai">Explain with Chrome AI</button><p id="answer"></p></article>
+<article class="scroll" style="margin-top:15px;max-height:520px"><table><thead><tr><th>Hand / action</th><th>Cards</th><th>Street</th><th>Played</th><th>Best EV</th><th>Loss (BB)</th><th>Source / status</th></tr></thead><tbody></tbody></table></article>
+<p>Click a row for the action history. External EVs override built-in estimates. Use only completed session exports. Calculations run locally. AI explanations are optional and may be inaccurate.</p></main>
+<script src="spots.js"></script><script src="review.js"></script></html>
