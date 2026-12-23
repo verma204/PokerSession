@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Position Range Alert",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "On-table player stats, local session tracking, hand review, range alerts and decision RNG.",
   "permissions": [
     "storage",
@@ -25,7 +25,7 @@
         "decision.js",
         "audio.js",
         "table-adapter.js",
-        "content.js","tracker.js","capture.js","hud.js"
+        "content.js","tracker.js","capture.js","live-table.js","hud.js"
       ],
       "run_at": "document_idle"
     }

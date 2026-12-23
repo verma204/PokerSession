@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="session.css">
 <main>
 <header><h1><b>♠</b> Session tracker</h1><button id="demo">Try demo</button><label class="primary">Import PokerNow JSON<input hidden type="file" accept=".json" multiple id="file"></label></header>
-<section><label><input type="checkbox" id="live"> Capture visible logs from authorized PokerNow tables</label>
+<section><label><input type="checkbox" id="live"> Track live HUD hands and capture visible logs from authorized PokerNow tables</label>
 <p id="message" role="status"></p></section>
 <header><select id="game" aria-label="Session"></select><select id="person" aria-label="Player"></select><select id="unit" aria-label="Units"><option>Money</option><option>BB</option></select><button id="review" class="primary">Review hands ↗</button><button id="remove">Delete session</button></header>
 <article><div class="metrics" id="metrics"></div><canvas id="chart"></canvas><div id="point"></div></article>
@@ -11,6 +11,6 @@
 <article class="scroll"><table><thead><tr><th>Player</th><th>Hands</th><th>Net</th><th>VPIP</th><th>PFR</th><th>3-bet</th><th>Flop C-bet</th><th>Fold to C-bet</th></tr></thead><tbody></tbody></table></article>
 <p id="note"></p>
 <details><summary>How tracking and stats work</summary>
-<p>Keep the English PokerNow log open for experimental capture. Only complete hands visible together with player stacks and balanced payouts can be read. Import the full PokerNow hands JSON to repair missing or partial coverage. Reimporting replaces matching game and hand numbers. Data stays in this browser.</p>
+<p>Live HUD samples do not require the log. For saved session records, open the English PokerNow log. Only complete hands visible together with player stacks and balanced payouts can be read. Import the full PokerNow hands JSON to repair missing or partial coverage. Reimporting replaces matching game and hand numbers. Data stays in this browser.</p>
 <p>VPIP counts calls or raises preflop. PFR counts raises. 3-bet counts reraises when facing one raise. Flop C-bet measures the final preflop raiser’s first unopposed flop betting opportunity. Fold to C-bet includes responses before another raise. Ratios show successes / opportunities. A dash means no opportunities. Stats exclude bomb pots, double boards, straddled hands and non-Hold’em exports.</p></details>
 </main><script src="tracker.js"></script><script src="session.js"></script></html>

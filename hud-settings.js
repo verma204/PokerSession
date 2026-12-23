@@ -7,7 +7,7 @@
   get('On').checked=allowed&&!!hudOn;get('Capture').checked=allowed&&!!recordLogs
   get('Mode').value=hudMode||'session';get('Scale').value=hudScale||100
   get('Pct').textContent=get('Scale').value+'%'
-  get('Note').textContent=!allowed?'See Live monitoring below. Only enable with permission.':recordLogs?'Keep the English game log visible. Drag panel headers to move. Hover values for samples.':'Showing saved data only. Enable tracking for automatic updates.'
+  get('Note').textContent=!allowed?'See Live monitoring below. Only enable with permission.':recordLogs?'Keep the game tab visible. New deals update the HUD without the log. Live samples last until reload. Open the English log for saved history.':'Showing saved data only. Enable tracking for automatic updates.'
  }
  for(const key of ['On','Capture','Mode','Scale']){
   get(key).onchange=()=>db.set({[key==='Capture'?'recordLogs':'hud'+key]:['On','Capture'].includes(key)?get(key).checked:key==='Scale'?+get(key).value:get(key).value})

@@ -91,6 +91,37 @@ function parse(lines){
  }
  return out
 }
-return {hand,parse}
+// Session Log displays one hand newest first. Player labels are replaced
+// by stable tokens in capture.js before splitting the timestamped rows.
+function compact(text,players){
+ const end=/end of hand\s*#\s*(\d+)/i.exec(text)
+ if(!end)return []
+ const rows=text.slice(end.index+end[0].length).split(/\b\d{1,2}:\d\d(?::\d\d)?\b\s*(?:[ap]m\b)?/i).slice(1).map(x=>x.trim())
+ const start=rows.findIndex(x=>/^hand\s*#/i.test(x))
+ const header=rows[start]?.match(/^hand\s*#\s*(\d+)\s*NLH\b/i)
+ if(!header||header[1]!==end[1]||start<4)return []
+ const stacks=rows[start-1].split(/\s*·\s*/)
+ const labels=new Map(),seats=[]
+ for(const stack of stacks){
+  const m=stack.match(/^(@\d+)\s+[\d,.]+$/),p=players.get(m?.[1])
+  if(!p||labels.has(m[1])||/["“”]/.test(p.name))return []
+  const label='"'+p.name+' @ '+p.id+'"'
+  labels.set(m[1],label);seats.push('#'+labels.size+' '+label+' (')
+ }
+ const lines=['starting hand #'+end[1],'Player stacks: '+seats.join(' ')]
+ let small=false,big=false
+ for(const row of rows.slice(0,start-1).reverse()){
+  if(/^(flop|turn|river)\b/i.test(row)){lines.push(row);continue}
+  const refund=row.match(/^uncalled\s+([\d,.]+)\s+returned to\s+(@\d+)$/i)
+  if(refund&&labels.has(refund[2])){lines.push('Uncalled bet of '+refund[1]+' returned to '+labels.get(refund[2]));continue}
+  const action=row.match(/^(?:SB |BB )?(@\d+)\s+(.+)$/i)
+  if(!action||!labels.has(action[1]))return []
+  small ||= /^small blind /i.test(action[2])
+  big ||= /^big blind /i.test(action[2])
+  lines.push(labels.get(action[1])+' '+action[2].replace(/^(small|big) blind /i,'posts $1 blind '))
+ }
+ return small&&big?parse([...lines,'ending hand #'+end[1]]):[]
+}
+return {hand,parse,compact}
 })()
 if(typeof module!=='undefined')module.exports=Tracker

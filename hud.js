@@ -3,7 +3,7 @@
  const titles=['Voluntarily put money in preflop','Preflop raise','3-bet','Flop continuation bet','Fold to flop continuation bet']
  const normalize=s=>String(s||'').trim().replace(/\s+/g,' ')
  // Resolve a seat against this game's identities first. Never join accounts by name.
- function index(raw,game,all){
+ function index(raw,game,all,samples=[]){
   const local=new Map(),globalNames=new Map(),stats=new Map()
   function remember(map,p){
    const name=normalize(p.name)
@@ -20,10 +20,23 @@
     p.stats.forEach((v,i)=>{if(v===0||v===1){r.f[i][0]+=v;r.f[i][1]++}})
    }
   }
+  // Table labels alone cannot identify an account across games.
+  const live=new Map()
+  for(const h of samples){
+   if(h.n&&raw['sess/'+game+'/'+h.n])continue
+   for(const p of h.players){
+    const name=normalize(p.name)
+    if(!live.has(name))live.set(name,{hands:0,f:labels.map(()=>[0,0])})
+    const r=live.get(name);r.hands++
+    p.stats.forEach((v,i)=>{if(v===0||v===1){r.f[i][0]+=v;r.f[i][1]++}})
+   }
+  }
   return name=>{
    name=normalize(name)
    const current=local.has(name),id=(current?local:globalNames).get(name)
-   return {id,stats:stats.get(id),inferred:!current&&!!id}
+   const a=stats.get(id),b=live.get(name)
+   const combined=a&&b?{hands:a.hands+b.hands,f:a.f.map(([y,n],i)=>[y+b.f[i][0],n+b.f[i][1]])}:a||b
+   return {id,stats:id===null?undefined:combined,inferred:!current&&!!id}
   }
  }
  function cell(i,[yes,n]){
@@ -35,6 +48,30 @@
  const db=chrome.storage.local,panels=new Map()
  let raw={},game='',lookup=()=>({}),host,shadow,status,drag,revision=0,loaded=false,feed=''
  const active=()=>raw.hudOn&&raw.praConfig?.liveAuthorized===true
+ const watcher=typeof LiveTable==='undefined'?null:LiveTable.create()
+ let samples=[],tableStatus='',pending=false
+ function observeTable(){
+  pending=false
+  if(!watcher||!loaded||!active()||!raw.recordLogs||document.hidden||!game||game!==location.pathname.split('/')[2]){
+   watcher?.reset();tableStatus='';return
+  }
+  try{
+   const result=watcher.observe(LiveTable.read(document,PokerTableAdapter))
+   tableStatus=result.status
+   const h=result.hand
+   if(h&&(!h.n||(!raw['sess/'+game+'/'+h.n]&&!samples.some(x=>x.n===h.n)))){
+    samples.push(h);reindex();draw()
+   }
+  }catch{watcher.reset();tableStatus='Table unavailable · reload tab'}
+ }
+ if(watcher){
+  new MutationObserver(()=>{
+   if(!pending&&active()&&raw.recordLogs&&!document.hidden){
+    pending=true;requestAnimationFrame(observeTable)
+   }
+  }).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','data-hand-number']})
+  document.addEventListener('visibilitychange',()=>{watcher.reset();tableStatus=''})
+ }
  function create(){
   host=document.createElement('div')
   host.style.cssText='all:initial!important;position:fixed!important;inset:0!important;z-index:2147483645!important;pointer-events:none!important;'
@@ -76,7 +113,7 @@
   if(!loaded||!active()||!current){
    host?.remove();host=null;panels.clear();drag=null;return
   }
-  if(game!==current){game=current;reindex()}
+  if(game!==current){game=current;samples=[];watcher?.reset();tableStatus='';reindex()}
   if(!host)create()
   const seats=[]
   for(const seat of document.querySelectorAll('.table-player')){
@@ -113,20 +150,26 @@
    p.el.style.left=Math.max(0,Math.min(innerWidth-w,x))+'px'
    p.el.style.top=Math.max(0,Math.min(innerHeight-h,y))+'px'
   }
-  const text=(raw.hudMode==='all'?'Lifetime':'Session')+' · '+matched+'/'+seats.length+' matched · '+(raw.recordLogs?feed||'Waiting for log':'Saved hands only')
+  const liveStatus=[tableStatus,feed==='Open English log'?'':feed].filter(Boolean).join(' · ')
+  const text=(raw.hudMode==='all'?'Lifetime':'Session')+' · '+matched+'/'+seats.length+' matched · '+(raw.recordLogs?liveStatus||'Waiting for table':'Saved hands only')
   if(status.textContent!==text)status.textContent=text
  }
- function reindex(){lookup=index(raw,game,raw.hudMode==='all');revision++}
+ function reindex(){lookup=index(raw,game,raw.hudMode==='all',samples);revision++}
  chrome.storage.onChanged.addListener((ch,area)=>{
   if(area!=='local')return
   let update=false
   for(const [key,change] of Object.entries(ch)){
    if(change.newValue===undefined)delete raw[key];else raw[key]=change.newValue
+   if(key.startsWith('sess/'+game+'/')){
+    // Unnumbered observations cannot be reconciled with a refreshed history.
+    samples=samples.filter(h=>h.n&&key!=='sess/'+game+'/'+h.n)
+   }
    if(!key.startsWith('hudOffset/'))update=true
   }
+  if(!active()||!raw.recordLogs){watcher?.reset();tableStatus=''}
   if(update)reindex()
   draw()
  })
  db.get(null).then(v=>{raw=v;loaded=true;reindex();draw()})
- setInterval(()=>{feed=globalThis.praLogStatus||'';draw()},450)
+ setInterval(()=>{feed=globalThis.praLogStatus||'';observeTable();draw()},450)
 })()
