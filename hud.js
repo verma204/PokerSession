@@ -50,19 +50,75 @@
  const active=()=>raw.hudOn&&raw.praConfig?.liveAuthorized===true
  const watcher=typeof LiveTable==='undefined'?null:LiveTable.create()
  let samples=[],tableStatus='',pending=false
+ let trace=null,log=null,traceLength=0,lineVersion=0,recent=[]
+ function updateLine(next,archive=false){
+  if(typeof ActionLines==='undefined')return
+  if(next===trace&&traceLength===(next?.events.length||0))return
+  if(archive&&trace&&trace!==next&&log){
+   recent.unshift({log,n:trace.n,names:trace.names})
+   recent.length=Math.min(5,recent.length)
+  }
+  trace=next;traceLength=next?.events.length||0
+  log=next?ActionLines.decode(next.events,next.bb):null
+  lineVersion++
+ }
+ function renderLine(p,name,ambiguous){
+  if(!p.line)return
+  const key=JSON.stringify([lineVersion,name,ambiguous,raw.hudLine,raw.hudSizing,raw.hudDim,raw.recordLogs])
+  if(p.lineKey===key)return
+  p.lineKey=key
+  const enabled=raw.recordLogs&&raw.hudLine!=='off'&&!ambiguous
+  p.line.hidden=!enabled;p.el.style.opacity='1'
+  if(!enabled){p.detail.hidden=true;return}
+  const current=log&&trace.names.includes(name)?ActionLines.format(log,name,raw.hudLine,raw.hudSizing):null
+  if(current){
+   ActionLines.paint(document,p.line,current)
+   if(current.folded&&raw.hudDim!==false)p.el.style.opacity='.54'
+  }else p.line.textContent='Waiting for deal'
+  p.line.setAttribute('aria-label',name+' · '+(current?.text||'Waiting')+' · Toggle history')
+  p.detail.replaceChildren()
+  function add(text,cls=''){
+   const item=document.createElement('div');item.textContent=text;item.className=cls;p.detail.append(item)
+  }
+  add('ACTION HISTORY · '+name,'heading')
+  if(current){
+   let street=-1
+   for(const r of log.rows){
+    if(street!==r.street){street=r.street;add(ActionLines.streets[street],'heading')}
+    add((r.id?r.id+' · ':'')+r.detail,r.id===name?'focus':'')
+   }
+  }
+  const past=recent.filter(h=>h.names.includes(name))
+  if(past.length)add('PREVIOUS DEALS · THIS TAB','heading')
+  for(const h of past)add((h.n?'#'+h.n:'Earlier')+'   '+ActionLines.format(h.log,name,'full',raw.hudSizing).text)
+  if(!current&&!past.length)add('Waiting for visible blinds.')
+  add('Preflop in BB · '+(raw.hudSizing==='bb'?'Postflop in BB':'Postflop in % pot')+' · ? missed action')
+ }
+ let sizingBox
  function observeTable(){
   pending=false
+  if(sizingBox)sizingBox.hidden=true
   if(!watcher||!loaded||!active()||!raw.recordLogs||document.hidden||!game||game!==location.pathname.split('/')[2]){
-   watcher?.reset();tableStatus='';return
+   watcher?.reset();updateLine(null);tableStatus='';return
   }
   try{
-   const result=watcher.observe(LiveTable.read(document,PokerTableAdapter))
+   const frame=LiveTable.read(document,PokerTableAdapter)
+   const result=watcher.observe(frame)
+   updateLine(watcher.trace,true)
    tableStatus=result.status
    const h=result.hand
    if(h&&(!h.n||(!raw['sess/'+game+'/'+h.n]&&!samples.some(x=>x.n===h.n)))){
     samples.push(h);reindex();draw()
    }
-  }catch{watcher.reset();tableStatus='Table unavailable · reload tab'}
+   if(sizingBox&&raw.hudGeometry!==false&&result.status.startsWith('Tracking ')&&typeof BetGeometry!=='undefined'){
+    const plan=BetGeometry.live(frame,watcher.trace,document,PokerTableAdapter.visible)
+    if(plan){
+     const text=plan.sizes.map(s=>BetGeometry.label(s,plan.unit)).join('    |    ')
+     if(sizingBox.textContent!==text)sizingBox.textContent=text
+     sizingBox.hidden=false
+    }
+   }
+  }catch{watcher.reset();updateLine(null);tableStatus='Table unavailable · reload tab'}
  }
  if(watcher){
   new MutationObserver(()=>{
@@ -70,7 +126,7 @@
     pending=true;requestAnimationFrame(observeTable)
    }
   }).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','data-hand-number']})
-  document.addEventListener('visibilitychange',()=>{watcher.reset();tableStatus=''})
+  document.addEventListener('visibilitychange',()=>{watcher.reset();updateLine(null);tableStatus=''})
  }
  function create(){
   host=document.createElement('div')
@@ -79,7 +135,11 @@
   shadow=host.attachShadow({mode:'closed'})
   const css=document.createElement('style')
   css.textContent='*{box-sizing:border-box}article,aside{position:absolute;background:#0b1726f5;color:#f3f7fb;box-shadow:0 2px 8px #0006;border:1px solid #ffffff24;border-radius:6px;font:11px/1.2 system-ui;pointer-events:auto;user-select:none}article{width:162px;transform-origin:0 0;padding:3px 4px 4px;font-variant-numeric:tabular-nums}header{display:flex;justify-content:space-between;cursor:grab;touch-action:none;color:#b8d2df;font-size:10px;gap:5px;margin-bottom:3px}header:active{cursor:grabbing}header span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header b{white-space:nowrap;color:#86efd4}section{display:flex;text-align:center}section div{flex:1;cursor:help;font-size:9px;color:#adc1d2}strong{display:block;font-size:13px}aside{bottom:7px;left:7px;padding:5px 8px;pointer-events:none;color:#b3e7db}'
+  css.textContent+='article:hover,article:focus-within{opacity:1!important;z-index:2}button{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;color:#a3b9d0;background:#09131f;border:0;border-top:1px solid #294458;width:100%;cursor:pointer;padding:4px 0 2px;margin-top:3px;font:600 11px/1.3 ui-monospace,monospace}button:hover{background:#173046}button span{padding:0 3px}button[hidden],details[hidden]{display:none}.history{position:absolute;width:224px;max-height:190px;overflow:auto;overscroll-behavior:contain;background:#101f30;border:1px solid #3e566d;padding:9px;color:#c2d4e5;font:11px/1.55 system-ui;border-radius:8px;box-shadow:0 6px 16px #0007;overflow-wrap:anywhere}.heading{color:white;font-weight:700;margin:4px 0}.focus{color:#78e5c0}'
   status=document.createElement('aside');shadow.append(css,status)
+  sizingBox=document.createElement('aside');sizingBox.hidden=true
+  sizingBox.style.cssText='bottom:37px;max-width:95vw;white-space:pre-wrap;font:600 12px system-ui;color:#ffdc93'
+  shadow.append(sizingBox)
  }
  function make(seat){
   const el=document.createElement("article")
@@ -90,6 +150,23 @@
   })
   shadow.append(el)
   const panel={el,bar,cells}
+  if(typeof ActionLines!=='undefined'){
+   const line=panel.line=document.createElement('button'),detail=panel.detail=document.createElement('div')
+   line.type='button';detail.className='history';detail.hidden=true
+   line.onclick=e=>{
+    e.stopPropagation()
+    for(const other of panels.values())if(other!==panel)other.detail.hidden=true
+    detail.hidden=!detail.hidden
+    const rect=el.getBoundingClientRect(),scale=(raw.hudScale||100)/100
+    detail.style.top=rect.bottom+195*scale>innerHeight?'auto':'100%'
+    detail.style.bottom=detail.style.top==='auto'?'100%':'auto'
+    detail.style.left=rect.left+226*scale>innerWidth?'-64px':'0'
+   }
+   line.onkeydown=e=>{if(e.key==='Escape')detail.hidden=true}
+   line.onblur=()=>{detail.hidden=true}
+   detail.onmousedown=e=>e.preventDefault()
+   el.append(line,detail)
+  }
   bar.onpointerdown=e=>{
    if(e.button!==0)return
    e.preventDefault();e.stopPropagation()
@@ -113,7 +190,7 @@
   if(!loaded||!active()||!current){
    host?.remove();host=null;panels.clear();drag=null;return
   }
-  if(game!==current){game=current;samples=[];watcher?.reset();tableStatus='';reindex()}
+  if(game!==current){game=current;samples=[];recent=[];watcher?.reset();updateLine(null);tableStatus='';reindex()}
   if(!host)create()
   const seats=[]
   for(const seat of document.querySelectorAll('.table-player')){
@@ -131,6 +208,7 @@
    const p=panels.get(seat)||make(seat)
    const info=lookup(name),duplicate=seats.filter(x=>x.name===name).length>1
    const r=duplicate?null:info.stats,ambiguous=duplicate||info.id===null
+   renderLine(p,name,ambiguous)
    if(r)matched++
    p.key='hudOffset/'+game+'/'+encodeURIComponent(name)+(duplicate?'/'+seats.findIndex(x=>x.seat===seat):'')
    const signature=[revision,name,duplicate].join('/')
@@ -150,7 +228,7 @@
    p.el.style.left=Math.max(0,Math.min(innerWidth-w,x))+'px'
    p.el.style.top=Math.max(0,Math.min(innerHeight-h,y))+'px'
   }
-  const liveStatus=[tableStatus,feed==='Open English log'?'':feed].filter(Boolean).join(' · ')
+  const liveStatus=[tableStatus,samples.length?samples.length+' live this tab':'',feed==='Open English log'?'':feed].filter(Boolean).join(' · ')
   const text=(raw.hudMode==='all'?'Lifetime':'Session')+' · '+matched+'/'+seats.length+' matched · '+(raw.recordLogs?liveStatus||'Waiting for table':'Saved hands only')
   if(status.textContent!==text)status.textContent=text
  }
@@ -166,6 +244,7 @@
    }
    if(!key.startsWith('hudOffset/'))update=true
   }
+  if(sizingBox&&(!active()||!raw.recordLogs||raw.hudGeometry===false))sizingBox.hidden=true
   if(!active()||!raw.recordLogs){watcher?.reset();tableStatus=''}
   if(update)reindex()
   draw()

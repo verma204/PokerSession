@@ -8,6 +8,9 @@ test('closed-log HUD renders a hand and reconciles it with saved history',async(
  class El{
   constructor(tag){this.tag=tag;this.children=[];this.style={};this.offsetHeight=40}
   append(...children){this.children.push(...children)}
+  replaceChildren(...children){this.children=children}
+  setAttribute(k,v){this[k]=v}
+  getBoundingClientRect(){return {left:120,bottom:200}}
   attachShadow(){return root=new El('shadow')}
   get firstChild(){return this.children[0]}
   get lastChild(){return this.children.at(-1)}
@@ -39,7 +42,7 @@ test('closed-log HUD renders a hand and reconciles it with saved history',async(
   getComputedStyle:()=>({visibility:'visible'}),PokerTableAdapter:{visible:()=>true},
   MutationObserver:class{constructor(fn){mutation=fn}observe(){}},requestAnimationFrame:fn=>fn(),
   setInterval:fn=>tick=fn,chrome:{storage:{local:{get:async()=>settings},onChanged:{addListener:fn=>storageChanged=fn}}}})
- for(const name of ['live-table','hud'])vm.runInContext(fs.readFileSync(__dirname+'/../'+name+'.js','utf8'),ctx)
+ for(const name of ['action-lines','live-table','hud'])vm.runInContext(fs.readFileSync(__dirname+'/../'+name+'.js','utf8'),ctx)
  await new Promise(resolve=>setImmediate(resolve))
  const panel=root.children.find(e=>e.tag==='article')
  const count=()=>panel.firstChild.lastChild.textContent
@@ -49,11 +52,21 @@ test('closed-log HUD renders a hand and reconciles it with saved history',async(
  seats[0].bet=6;mutation()
  seats[1].fold=true;mutation();mutation();tick()
  assert.equal(count(),'1 h')
- assert.equal(panel.lastChild.children[0].lastChild.textContent,'100')
- assert.equal(panel.lastChild.children[1].lastChild.textContent,'100')
+ assert.equal(panel.children[1].children[0].lastChild.textContent,'100')
+ assert.equal(panel.children[1].children[1].lastChild.textContent,'100')
+ const line=panel.children[2]
+ assert.match(line['aria-label'],/R3/)
+ line.onclick({stopPropagation(){}})
+ assert.equal(panel.lastChild.hidden,false)
+ assert.ok(panel.lastChild.children.some(n=>n.textContent.includes('Raise to 3 BB')))
+ assert.ok(panel.lastChild.children.some(n=>n.textContent.includes('Bea · Fold')))
+ line.onkeydown({key:'Escape'})
+ assert.equal(panel.lastChild.hidden,true)
+ storageChanged({hudSizing:{newValue:'none'}},'local')
+ assert.doesNotMatch(line['aria-label'],/R3/)
  storageChanged({'sess/example/10':{newValue:{game:'example',n:10,players:[{name:'Amy',id:'a',stats:[0,0,null,null,null]}]}}},'local')
  assert.equal(count(),'1 h')
- assert.equal(panel.lastChild.children[0].lastChild.textContent,'0')
+ assert.equal(panel.children[1].children[0].lastChild.textContent,'0')
  doc.hidden=true;visibleChanged();tick()
  storageChanged({recordLogs:{newValue:false}},'local')
  assert.match(root.children[1].textContent,/Saved hands only/)

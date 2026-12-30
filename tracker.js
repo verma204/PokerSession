@@ -80,7 +80,10 @@ function parse(lines){
    if(l.match(/ending hand #(\d+)/i)?.[1]===h.number&&!h.bad){
     h.events.push({payload:{type:15}})
     const r=hand(h)
-    if(r?.valid&&r.players.length>=2&&r.bb>0)out.push(r)
+    if(r?.valid&&r.players.length>=2&&r.bb>0){
+     r.actionHistory={bb:h.bigBlind,players:h.players.map(({seat,id})=>({seat,id})),events:h.events.map(({payload:p})=>[p.type,p.seat,p.value])}
+     out.push(r)
+    }
    }
    h=null;continue
   }

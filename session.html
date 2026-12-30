@@ -9,6 +9,7 @@
 <article><div class="metrics" id="metrics"></div>
 <section id="legend" aria-label="Toggle graph lines"></section>
 <canvas id="chart" aria-label="Cumulative results by hand"></canvas><div id="point"></div><p id="coverage"></p></article>
+<div id="hands-panel" hidden></div>
 <header><h2>Player statistics</h2><small>Choose a player to graph their results</small></header>
 <article class="scroll"><table><thead><tr><th>Player</th><th>Hands</th><th>Net</th><th>BB/100</th><th>VPIP</th><th>PFR</th><th>3-bet</th><th>Flop C-bet</th><th>Fold to C-bet</th><th title="Went to showdown after seeing the flop">WTSD</th><th title="Won money at showdown">W$SD</th><th title="Won money when saw flop">WWSF</th><th title="Postflop bets and raises divided by calls">AF</th></tr></thead><tbody></tbody></table></article>
 <p id="note"></p>
@@ -18,4 +19,4 @@
 <p>WTSD is the share of flops seen that reached showdown for this player. W$SD and WWSF count pot wins including splits at showdown and after seeing the flop, respectively. AF divides postflop bets and raises by calls.</p>
 <p>Live HUD samples do not require the log. For saved session records, open the English PokerNow log. Only complete hands visible together with player stacks and balanced payouts can be read. Import the full PokerNow hands JSON to repair missing or partial coverage. Reimporting replaces matching game and hand numbers. Data stays in this browser.</p>
 <p>VPIP counts calls or raises preflop. PFR counts raises. 3-bet counts reraises when facing one raise. Flop C-bet measures the final preflop raiser’s first unopposed flop betting opportunity. Fold to C-bet includes responses before another raise. Ratios show successes / opportunities. A dash means no opportunities. Stats exclude bomb pots, double boards, straddled hands and non-Hold’em exports.</p></details>
-</main><script src="tracker.js"></script><script src="equity.js"></script><script src="session.js"></script></html>
+</main><script src="tracker.js"></script><script src="equity.js"></script><script src="spots.js"></script><script src="action-lines.js"></script><script src="hand-review.js"></script><script src="session.js"></script></html>

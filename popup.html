@@ -10,6 +10,14 @@
 <label class="check"><input id="hudOn" type="checkbox"><span>Show stats beside each seat</span></label>
 <label class="check"><input id="hudCapture" type="checkbox"><span>Track live hands automatically and capture visible logs</span></label>
 <div class="fields"><label>History<select id="hudMode"><option value="session">This game</option><option value="all">Lifetime</option></select></label><label>Panel size <span id="hudPct"></span><input type="range" id="hudScale" min="65" max="145" step="5"></label></div>
+<div class="fields"><label>Action line<select id="hudLine"><option value="full">Whole hand</option><option value="street">Current street</option><option value="off">Off</option></select></label><label>Sizes<select id="hudSizing"><option value="pot">BB / pot %</option><option value="bb">Big blinds</option><option value="none">Actions only</option></select></label></div>
+<label class="check"><input id="hudDim" type="checkbox"><span>Dim folded seats</span></label>
+<label class="check"><input id="hudGeometry" type="checkbox"><span>Geometric sizes · 1e / 2e / 3e</span></label>
+<details><summary>Geometric bet calculator</summary>
+<p class="small">Enter pot and effective stack in BB. Assumes one caller, no raises or rake. 2e uses the same percentage twice to get all-in.</p>
+<div class="fields"><label>Pot (BB)<input id="geoPot" type="number" min="0.01" step="any" value="10"></label><label>Effective stack (BB)<input id="geoStack" type="number" min="0.01" step="any" value="40"></label></div>
+<output id="geoResult" style="white-space:pre-line;display:block;color:#ffdc93;line-height:1.8"></output></details>
+<p class="small">Click a line for the full sequence. X check · C call · R raise · B bet · F fold. XR75 means check-raise by 75% of the pot after calling.</p>
 <p class="small" id="hudNote"></p>
 <button id="hudReset" class="secondary">Reset panel positions and size</button>
 </section>
@@ -48,4 +56,4 @@
  <textarea id="diagnosticsText" rows="4" hidden readonly aria-label="Turn diagnostics"></textarea>
 </section>
 <section class="panel tools"><button id="export" class="secondary">Export profiles</button><label class="file secondary">Import profiles<input type="file" id="import" accept=".json,application/json"></label></section>
-</main><script src="engine.js"></script><script src="audio.js"></script><script src="decision.js"></script><script src="popup.js"></script><script src="hud-settings.js"></script></body></html>
+</main><script src="engine.js"></script><script src="audio.js"></script><script src="decision.js"></script><script src="popup.js"></script><script src="geometry.js"></script><script src="hud-settings.js"></script></body></html>

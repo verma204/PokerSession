@@ -1,4 +1,14 @@
-# Session tracker 0.9.0
+# Session tracker 0.10.1
+
+Geometric sizing shows the first bet for one, two or three equal pot fractions, assuming one caller and no rake or raises. The lower-left HUD shows applicable sizes on an unopened heads-up postflop street with reliable stack and pot inputs. The popup calculator also works offline. 1e is the effective stack. For 2e, a 10 BB pot and 40 BB behind give a 10 BB bet followed by 30 BB after a call.
+
+## Action lines
+
+With authorized tracking and Show stats enabled, each panel displays actions by street. Choose whole hand, current street or off. The default shows preflop totals in BB and postflop sizes as percentages. A raise percentage divides the extra raise by the pot after calling. All-ins show street totals in BB. Select Big blinds or Actions only to change the display.
+
+X = check, C = call, F = fold, L = limp, R = raise, ISO = isolation raise, 3B = three-bet, B = bet, AI = all-in. A dot marks a street with no observed action. A question mark flags an observation gap. For instance, XC means check-call and XR75 means check-raise by 75% of the pot after calling.
+
+Click the line to inspect observed actions and up to five previous deals in this tab. Escape closes the details. Folded seats dim by default. Live observations are temporary, can miss or misorder rapid simultaneous actions and do not replace a hand history. In Session Tracker, expand Action lines on a hand to compare seats from imported histories or newly recorded complete logs. Reimport older summaries without events.
 
 ## Results graph
 

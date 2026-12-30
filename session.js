@@ -14,7 +14,7 @@ function adjusted(h,details){
   if(!queued.has(key)){
    if(!worker){
     worker=new Worker('equity.js')
-    worker.onmessage=({data})=>{equities.set(data.key,data.shares);queued.delete(data.key);render()}
+    worker.onmessage=({data})=>{equities.set(data.key,data.shares);queued.delete(data.key);render(true)}
     worker.onerror=()=>{msg('Equity calculation failed. Reload to retry.');worker.terminate();worker=null}
    }
    queued.add(key);worker.postMessage({key,hands:spot.hands,board:spot.board})
@@ -42,7 +42,7 @@ async function load(target=game.value){
  options(game,[...groups].map(([id,a])=>[id,(a[0].at?new Date(a[0].at).toLocaleDateString()+' · ':'')+id+' · '+a.length+' hands']),target)
  render()
 }
-function render(){
+function render(equityOnly=false){
  const same=data[0]?.game===game.value
  data=groups.get(game.value)||[]
  const players=new Map(),bb=unit.value==='BB'
@@ -80,6 +80,7 @@ function render(){
  for(const p of all)if(all.some(q=>q!==p&&q.name===p.name))p.label=p.name+' · '+p.id.slice(-5)
  options(person,all.map(p=>[p.id,p.label||p.name]),same?person.value:data.find(h=>h.hero)?.hero)
  const selected=players.get(person.value)
+ if(equityOnly!==true&&typeof HandReview!=='undefined')HandReview.view(data,person.value,bb,fmt)
  const body=$('tbody');body.replaceChildren()
  for(const p of all){
   const row=body.insertRow()
@@ -164,11 +165,11 @@ $('#file').onchange=async e=>{
     const r=Tracker.hand(h,doc.playerId)
     if(!r){skipped++;continue}
    const shown=new Map(h.events.filter(e=>e.payload.type===12&&e.payload.cards?.length===2).map(({payload:p})=>[p.seat,p.cards]))
-   writes['sess/'+game+'/'+r.n]={...r,game,history:{players:h.players.map(({id,seat,stack,hand})=>({id,seat,stack,hand:hand?.length===2?hand:shown.get(seat)})),bb:h.bigBlind,events:h.events.map(({payload:{type,seat,value,cards}})=>[type,seat,value,type===9?cards:null])}}
+    writes['sess/'+game+'/'+r.n]={...r,game,history:{players:h.players.map(({id,seat,stack,hand})=>({id,seat,stack,hand:hand?.length===2?hand:shown.get(seat)})),bb:h.bigBlind,events:h.events.map(({payload:{type,seat,value,cards,turn,run}})=>[type,seat,value,type===9?cards:null,...(type===9?[turn,run]:[])])}}
    }
    await db.set(writes);count+=Object.keys(writes).length;last=game
   }
-  await load(last);msg(count+' hands processed · '+skipped+' incomplete or invalid')
+  await load(last);msg(count+' hands processed · '+skipped+' incomplete or invalid · Imports are snapshots. Import a newer export for later hands. Live HUD samples stay on the table.')
  }catch(err){msg('Import error — '+err.message)}
  e.target.value=''
 }
